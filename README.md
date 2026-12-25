@@ -176,7 +176,9 @@ pack of Qwen4-35B-A3B (32 GB), 512 blocks high. One run each. Repeat it with `py
 | Qwen4's own score for the first block model | 6/10 | 7/10 | 7/10 |
 | What Qwen4 changed | nothing | nothing | smoothing 1.2, clothes closer to the body |
 
-Overlap of the outlines with the pictures (front / side / back, 1 = identical):
+**How to read the next table.** Each cell has three numbers: front / side / back. They say how much the model's silhouette
+overlaps the drawing's: 1 is identical, .98 is about 98 %. Only the outline counts, not the face, hair or colours, so **a higher
+number does not mean a better-looking model.**
 
 | | silver | cat | black hair |
 |---|---|---|---|
