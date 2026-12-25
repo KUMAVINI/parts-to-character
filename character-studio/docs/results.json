@@ -1,0 +1,324 @@
+{
+ "computer": {
+  "os": "Windows 11",
+  "gpu": "NVIDIA GeForce RTX 5070 12 GB",
+  "ram": "32 GB"
+ },
+ "characters": {
+  "silver": {
+   "seconds": {
+    "program start": 2.4,
+    "pictures -> smooth model": 34.2,
+    "block model": 50.2,
+    "start Qwen4": 28.1,
+    "Qwen4 checks and corrects": 97.9
+   },
+   "total": 212.8,
+   "engine": "basalt",
+   "pack": "NVFP4",
+   "pictures": [
+    "front",
+    "side",
+    "back"
+   ],
+   "triangles": 120000,
+   "blocks": 1774004,
+   "rounds": [
+    {
+     "round": 1,
+     "problems": [
+      "Hair is too short and rounded in side/back views; design has longer side and back locks",
+      "Model outline slightly bulkier than design in front view",
+      "Surface too blocky, design is smoother"
+     ],
+     "score": 6,
+     "variants": [
+      {
+       "smooth": 0.9
+      },
+      {
+       "regions": [
+        {
+         "box": [
+          400,
+          60,
+          600,
+          260
+         ],
+         "depth": 1.3
+        }
+       ]
+      },
+      {
+       "coverage": 0.3
+      }
+     ],
+     "picked": "current",
+     "why": "undecided (B then C in reverse order): keeping the current model",
+     "seconds": 43.2
+    }
+   ],
+   "overlap": {
+    "smooth": {
+     "front": 0.976,
+     "side": 0.96,
+     "back": 0.933
+    },
+    "blocks": {
+     "front": 0.969,
+     "side": 0.9,
+     "back": 0.942
+    },
+    "qwen": {
+     "front": 0.969,
+     "side": 0.9,
+     "back": 0.942
+    }
+   }
+  },
+  "black_hair": {
+   "seconds": {
+    "program start": 2.3,
+    "pictures -> smooth model": 36.0,
+    "block model": 50.2,
+    "start Qwen4": 26.1,
+    "Qwen4 checks and corrects": 175.7
+   },
+   "total": 290.3,
+   "engine": "basalt",
+   "pack": "NVFP4",
+   "pictures": [
+    "front",
+    "side",
+    "back"
+   ],
+   "triangles": 120000,
+   "blocks": 1811421,
+   "rounds": [
+    {
+     "round": 1,
+     "problems": [
+      "hair looks blocky and stands off the head in side view",
+      "side silhouette too thick around head/cape",
+      "small gaps in hair outline"
+     ],
+     "score": 7,
+     "variants": [
+      {
+       "smooth": 0.9,
+       "max_offset": 0.09
+      },
+      {
+       "smooth": 1.2
+      },
+      {
+       "smooth": 0.9,
+       "regions": [
+        {
+         "box": [
+          400,
+          60,
+          600,
+          250
+         ],
+         "depth": 0.85
+        }
+       ]
+      }
+     ],
+     "picked": {
+      "smooth": 1.2
+     },
+     "why": "Matches design outline and volume from all angles with cleanest surfaces, no extra holes, spikes or slabs.",
+     "seconds": 41.2
+    },
+    {
+     "round": 2,
+     "problems": [
+      "hair volume too round/bulky in side view vs flat bob design",
+      "model slightly thicker overall than design"
+     ],
+     "score": 7,
+     "variants": [
+      {
+       "smooth": 0.9
+      },
+      {
+       "max_offset": 0.09
+      },
+      {
+       "regions": [
+        {
+         "box": [
+          400,
+          80,
+          600,
+          260
+         ],
+         "depth": 0.85
+        }
+       ]
+      }
+     ],
+     "picked": {
+      "max_offset": 0.09
+     },
+     "why": "Matches design outline and volume from all angles with the cleanest surfaces—no extra holes, spikes, or slab artefacts compared to the others.",
+     "seconds": 42.1
+    },
+    {
+     "round": 3,
+     "problems": [
+      "side hair looks thinner and blockier than the design bob",
+      "hair silhouette slightly short at the sides in front view"
+     ],
+     "score": 7,
+     "variants": [
+      {
+       "regions": [
+        {
+         "box": [
+          410,
+          80,
+          600,
+          230
+         ],
+         "depth": 1.15
+        }
+       ]
+      },
+      {
+       "min_thickness": 0.06
+      },
+      {
+       "smooth": 0.9
+      }
+     ],
+     "picked": "current",
+     "why": "undecided (B then D in reverse order): keeping the current model",
+     "seconds": 40.0
+    }
+   ],
+   "overlap": {
+    "smooth": {
+     "front": 0.976,
+     "side": 0.957,
+     "back": 0.923
+    },
+    "blocks": {
+     "front": 0.94,
+     "side": 0.9,
+     "back": 0.895
+    },
+    "qwen": {
+     "front": 0.936,
+     "side": 0.904,
+     "back": 0.895
+    }
+   }
+  },
+  "cat": {
+   "seconds": {
+    "program start": 1.6,
+    "pictures -> smooth model": 35.0,
+    "block model": 15.4,
+    "start Qwen4": 22.9,
+    "Qwen4 checks and corrects": 43.8
+   },
+   "total": 118.7,
+   "engine": "basalt",
+   "pack": "NVFP4",
+   "pictures": [
+    "front",
+    "side",
+    "back"
+   ],
+   "triangles": 120000,
+   "blocks": 1230021,
+   "rounds": [
+    {
+     "round": 1,
+     "problems": [
+      "tail in back view sticks out sideways instead of hanging down",
+      "side view tail stub too short/low",
+      "torso slightly bulkier than design"
+     ],
+     "score": 7,
+     "variants": [
+      {
+       "smooth": 0.4
+      },
+      {
+       "coverage": 0.5
+      },
+      {
+       "regions": [
+        {
+         "box": [
+          250,
+          560,
+          420,
+          720
+         ],
+         "depth": 0.75
+        }
+       ]
+      }
+     ],
+     "picked": "current",
+     "why": "undecided (A then D in reverse order): keeping the current model",
+     "seconds": 28.2
+    }
+   ],
+   "overlap": {
+    "smooth": {
+     "front": 0.913,
+     "side": 0.919,
+     "back": 0.823
+    },
+    "blocks": {
+     "front": 0.902,
+     "side": 0.676,
+     "back": 0.837
+    },
+    "qwen": {
+     "front": 0.902,
+     "side": 0.676,
+     "back": 0.837
+    }
+   }
+  }
+ },
+ "parts": {
+  "silver": {
+   "seconds": 3.3,
+   "MB": 15.9,
+   "triangles": 358427,
+   "overlap": {
+    "front": 0.855,
+    "side": 0.863,
+    "back": 0.835
+   }
+  },
+  "cat": {
+   "seconds": 3.6,
+   "MB": 15.3,
+   "triangles": 427299,
+   "overlap": {
+    "front": 0.894,
+    "side": 0.616,
+    "back": 0.816
+   }
+  },
+  "black_hair": {
+   "seconds": 3.5,
+   "MB": 17.3,
+   "triangles": 449587,
+   "overlap": {
+    "front": 0.917,
+    "side": 0.9,
+    "back": 0.897
+   }
+  }
+ }
+}

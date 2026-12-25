@@ -1,0 +1,1527 @@
+{
+ "drawing": "characters/boy",
+ "example": "silver",
+ "overlap": {
+  "start": {
+   "front": 0.816,
+   "side": 0.833,
+   "back": 0.811
+  },
+  "qwen4": {
+   "front": 0.826,
+   "side": 0.84,
+   "back": 0.82
+  },
+  "claude": {
+   "front": 0.914,
+   "side": 0.921,
+   "back": 0.9
+  }
+ },
+ "claude": {
+  "model": "Claude Opus 5.6",
+  "seconds": 175.5,
+  "calls": 25,
+  "edits": 3,
+  "log": [
+   {
+    "tool": "new",
+    "seconds": 6.1,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.7,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.5,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.7,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.5,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.7,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.5,
+    "error": false
+   },
+   {
+    "tool": "colours",
+    "seconds": 0.0,
+    "error": false
+   },
+   {
+    "tool": "edit",
+    "seconds": 4.4,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 2.0,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 2.2,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 2.1,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.6,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.6,
+    "error": false
+   },
+   {
+    "tool": "edit",
+    "seconds": 4.4,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.8,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 2.4,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.8,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.6,
+    "error": false
+   },
+   {
+    "tool": "edit",
+    "seconds": 5.2,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 2.1,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.7,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 1.7,
+    "error": false
+   },
+   {
+    "tool": "look",
+    "seconds": 2.1,
+    "error": false
+   },
+   {
+    "tool": "export",
+    "seconds": 0.0,
+    "error": false
+   }
+  ]
+ },
+ "qwen4": {
+  "model": "qwen4",
+  "end": "the model was satisfied",
+  "seconds": 172.8,
+  "steps": 38,
+  "edits": 16,
+  "refused": 0,
+  "log": [
+   {
+    "step": 1,
+    "tool": "read",
+    "why": "Model has a blue bow tie and long hair the drawing lacks; inspect parts first.",
+    "args": {
+     "name": "boy_qwen",
+     "path": "clothes/parts"
+    },
+    "error": null,
+    "seconds": 3.0,
+    "tool_seconds": 0.0
+   },
+   {
+    "step": 2,
+    "tool": "edit",
+    "why": "Drawing has no bow tie at the collar, so remove the bow parts.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "op": "remove",
+       "path": "clothes/parts/bow"
+      },
+      {
+       "op": "remove",
+       "path": "clothes/parts/bow_tail"
+      },
+      {
+       "op": "remove",
+       "path": "clothes/parts/bow_knot"
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 1.3,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 3,
+    "tool": "look",
+    "why": "Check head and hair against the drawing.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 50,
+     "y1": 320
+    },
+    "error": null,
+    "seconds": 1.0,
+    "tool_seconds": 1.5
+   },
+   {
+    "step": 4,
+    "tool": "read",
+    "why": "Hair is long grey with fringe; drawing is short brown. Read hair rows.",
+    "args": {
+     "name": "boy_qwen",
+     "path": "head/hair"
+    },
+    "error": null,
+    "seconds": 1.9,
+    "tool_seconds": 0.0
+   },
+   {
+    "step": 5,
+    "tool": "colours",
+    "why": "Shorten hair hems and set brown colour; sample drawing colours first.",
+    "args": {
+     "name": "boy_qwen",
+     "boxes": [
+      [
+       260,
+       60,
+       500,
+       160
+      ],
+      [
+       250,
+       160,
+       290,
+       220
+      ]
+     ]
+    },
+    "error": null,
+    "seconds": 1.7,
+    "tool_seconds": 0.0
+   },
+   {
+    "step": 6,
+    "tool": "edit",
+    "why": "Set brown hair and shorten all hems to the drawing's short cut.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/color",
+       "value": [
+        121,
+        94,
+        71
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back_under/hem",
+       "value": [
+        [
+         104,
+         180
+        ],
+        [
+         180,
+         172
+        ],
+        [
+         256,
+         180
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back/hem",
+       "value": [
+        [
+         104,
+         186
+        ],
+        [
+         135,
+         178
+        ],
+        [
+         180,
+         174
+        ],
+        [
+         225,
+         178
+        ],
+        [
+         256,
+         186
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side_under/hem",
+       "value": [
+        [
+         56,
+         168
+        ],
+        [
+         98,
+         164
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/0/hem",
+       "value": [
+        166,
+        170
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/hem",
+       "value": [
+        172,
+        168
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/hem",
+       "value": [
+        168,
+        164
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe_under/hem",
+       "value": [
+        [
+         -42,
+         148
+        ],
+        [
+         42,
+         148
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/0/hem",
+       "value": [
+        150,
+        146
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/1/hem",
+       "value": [
+        142,
+        144
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/2/hem",
+       "value": [
+        145,
+        143
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/3/hem",
+       "value": [
+        143,
+        145
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/4/hem",
+       "value": [
+        145,
+        144
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/5/hem",
+       "value": [
+        142,
+        146
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/6/hem",
+       "value": [
+        145,
+        141
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/7/hem",
+       "value": [
+        146,
+        150
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 2.9,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 7,
+    "tool": "look",
+    "why": "Check new hair length and colour.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 50,
+     "y1": 320
+    },
+    "error": null,
+    "seconds": 1.2,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 8,
+    "tool": "read",
+    "why": "Hair good; eyes are blue and too large versus green narrow eyes.",
+    "args": {
+     "name": "boy_qwen",
+     "path": "head/face"
+    },
+    "error": null,
+    "seconds": 2.7,
+    "tool_seconds": 0.0
+   },
+   {
+    "step": 9,
+    "tool": "edit",
+    "why": "Eyes too close, too big and blue; drawing has wide-set narrow green eyes.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/face/eye_dx",
+       "value": 62
+      },
+      {
+       "path": "head/face/eye_y",
+       "value": 180
+      },
+      {
+       "path": "head/face/iris",
+       "value": 0.8
+      },
+      {
+       "path": "head/face/eye_wide",
+       "value": 0.85
+      },
+      {
+       "path": "head/face/lid_top",
+       "value": 0.9
+      },
+      {
+       "path": "head/face/eye_tilt",
+       "value": 2
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 1.9,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 10,
+    "tool": "read",
+    "why": "Check iris colours to make them green.",
+    "args": {
+     "name": "boy_qwen",
+     "path": "head/iris"
+    },
+    "error": null,
+    "seconds": 0.9,
+    "tool_seconds": 0.0
+   },
+   {
+    "step": 11,
+    "tool": "edit",
+    "why": "Iris is blue; drawing eyes are green.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/iris/edge",
+       "value": [
+        26,
+        60,
+        40
+       ]
+      },
+      {
+       "path": "head/iris/top",
+       "value": [
+        40,
+        96,
+        56
+       ]
+      },
+      {
+       "path": "head/iris/mid",
+       "value": [
+        70,
+        150,
+        80
+       ]
+      },
+      {
+       "path": "head/iris/low",
+       "value": [
+        170,
+        226,
+        190
+       ]
+      },
+      {
+       "path": "head/iris/glow",
+       "value": [
+        236,
+        252,
+        240
+       ]
+      },
+      {
+       "path": "head/iris/pupil",
+       "value": [
+        24,
+        52,
+        34
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 1.5,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 12,
+    "tool": "look",
+    "why": "Check eyes and face after changes.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 100,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.8,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 13,
+    "tool": "edit",
+    "why": "Eyes now too far apart; drawing has them near x 352 and 418.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/face/eye_dx",
+       "value": 34
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 2.7,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 14,
+    "tool": "look",
+    "why": "Verify eye spacing now matches drawing.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 100,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.7,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 15,
+    "tool": "edit",
+    "why": "Face too wide and side hair covers ears; narrow jaw and trim side locks.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/face/jaw",
+       "value": [
+        [
+         186,
+         42
+        ],
+        [
+         194,
+         41
+        ],
+        [
+         201,
+         39
+        ],
+        [
+         207,
+         36
+        ],
+        [
+         213,
+         32
+        ],
+        [
+         219,
+         27
+        ],
+        [
+         225,
+         21
+        ],
+        [
+         230,
+         14
+        ],
+        [
+         234,
+         8
+        ],
+        [
+         236,
+         5
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/0/hem",
+       "value": [
+        150,
+        154
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/hem",
+       "value": [
+        156,
+        152
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/hem",
+       "value": [
+        152,
+        148
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side_under/hem",
+       "value": [
+        [
+         56,
+         150
+        ],
+        [
+         98,
+         146
+        ]
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 3.2,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 16,
+    "tool": "look",
+    "why": "Check jaw and side hair after trim.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 100,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.7,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 17,
+    "tool": "edit",
+    "why": "Side locks still hang past the ears; raise their hems to the drawing's short cut.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/hair_side/locks/0/hem",
+       "value": [
+        138,
+        142
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/hem",
+       "value": [
+        144,
+        140
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/hem",
+       "value": [
+        140,
+        136
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side_under/hem",
+       "value": [
+        [
+         56,
+         136
+        ],
+        [
+         98,
+         132
+        ]
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 2.9,
+    "tool_seconds": 3.2
+   },
+   {
+    "step": 18,
+    "tool": "look",
+    "why": "Verify side hair no longer covers the ears.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 100,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.7,
+    "tool_seconds": 1.8
+   },
+   {
+    "step": 19,
+    "tool": "edit",
+    "why": "The long side mass is hair_back; shorten its hems so ears show.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/hair_back/hem",
+       "value": [
+        [
+         104,
+         150
+        ],
+        [
+         135,
+         146
+        ],
+        [
+         180,
+         144
+        ],
+        [
+         225,
+         146
+        ],
+        [
+         256,
+         150
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back_under/hem",
+       "value": [
+        [
+         104,
+         146
+        ],
+        [
+         180,
+         142
+        ],
+        [
+         256,
+         146
+        ]
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 3.7,
+    "tool_seconds": 3.6
+   },
+   {
+    "step": 20,
+    "tool": "look",
+    "why": "Check whether the back hair now clears the ears.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 100,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.7,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 21,
+    "tool": "edit",
+    "why": "Side locks still bulge wide; thin them and stop the lean.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/hair_side/locks/0/thick",
+       "value": 3
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/0/lean",
+       "value": 0
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/thick",
+       "value": 3
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/lean",
+       "value": 0
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/thick",
+       "value": 3
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/lean",
+       "value": 0
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 6.2,
+    "tool_seconds": 2.9
+   },
+   {
+    "step": 22,
+    "tool": "look",
+    "why": "Check whole figure after hair fixes before body colours.",
+    "args": {
+     "name": "boy_qwen"
+    },
+    "error": null,
+    "seconds": 0.9,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 23,
+    "tool": "colours",
+    "why": "Vest and skirt must be green, not cream; sample drawing colours.",
+    "args": {
+     "name": "boy_qwen",
+     "boxes": [
+      [
+       300,
+       250,
+       470,
+       480
+      ],
+      [
+       290,
+       520,
+       480,
+       620
+      ],
+      [
+       250,
+       250,
+       300,
+       350
+      ]
+     ]
+    },
+    "error": null,
+    "seconds": 2.4,
+    "tool_seconds": 0.0
+   },
+   {
+    "step": 24,
+    "tool": "edit",
+    "why": "Vest and skirt are cream in the model but green in the drawing.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "clothes/parts/vest/color",
+       "value": [
+        106,
+        139,
+        85
+       ]
+      },
+      {
+       "path": "clothes/parts/skirt/color",
+       "value": [
+        95,
+        130,
+        79
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 1.0,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 25,
+    "tool": "look",
+    "why": "Check the green clothes now match.",
+    "args": {
+     "name": "boy_qwen"
+    },
+    "error": null,
+    "seconds": 0.8,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 26,
+    "tool": "edit",
+    "why": "Fringe is a flat bowl; make the locks spiky like the drawing.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/fringe/locks/0/tip",
+       "value": 0.05
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/2/tip",
+       "value": 0.1
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/4/tip",
+       "value": 0.1
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/6/tip",
+       "value": 0.1
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/7/tip",
+       "value": 0.05
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/1/hem",
+       "value": [
+        136,
+        140
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/3/hem",
+       "value": [
+        138,
+        141
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/5/hem",
+       "value": [
+        137,
+        142
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 4.5,
+    "tool_seconds": 3.2
+   },
+   {
+    "step": 27,
+    "tool": "look",
+    "why": "Check spiky fringe against drawing.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 60,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 1.1,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 28,
+    "tool": "edit",
+    "why": "Model hair is a wide bob; drawing is spiky and short at the sides.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/hair_side/locks/0/hem",
+       "value": [
+        126,
+        130
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/hem",
+       "value": [
+        132,
+        128
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/hem",
+       "value": [
+        128,
+        124
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side_under/hem",
+       "value": [
+        [
+         56,
+         124
+        ],
+        [
+         98,
+         120
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/0/hem",
+       "value": [
+        140,
+        136
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/7/hem",
+       "value": [
+        136,
+        140
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 3.7,
+    "tool_seconds": 3.5
+   },
+   {
+    "step": 29,
+    "tool": "look",
+    "why": "Verify the shorter side hair and spiky fringe.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 60,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.8,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 30,
+    "tool": "edit",
+    "why": "Side mass still wide and fringe flat; pull hair_back hems up and thin side locks.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/hair_back/hem",
+       "value": [
+        [
+         104,
+         132
+        ],
+        [
+         135,
+         128
+        ],
+        [
+         180,
+         126
+        ],
+        [
+         225,
+         128
+        ],
+        [
+         256,
+         132
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back_under/hem",
+       "value": [
+        [
+         104,
+         128
+        ],
+        [
+         180,
+         124
+        ],
+        [
+         256,
+         128
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/0/thick",
+       "value": 2
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/thick",
+       "value": 2
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/thick",
+       "value": 2
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/1/tip",
+       "value": 0.1
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/3/tip",
+       "value": 0.1
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/5/tip",
+       "value": 0.1
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 4.2,
+    "tool_seconds": 3.0
+   },
+   {
+    "step": 31,
+    "tool": "look",
+    "why": "Check hair silhouette after shortening.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 60,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.8,
+    "tool_seconds": 1.6
+   },
+   {
+    "step": 32,
+    "tool": "edit",
+    "why": "Bob sides persist; raise side and back hems and vary fringe for spikes.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/rows/hair_side/locks/0/hem",
+       "value": [
+        112,
+        116
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/1/hem",
+       "value": [
+        118,
+        114
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side/locks/2/hem",
+       "value": [
+        114,
+        110
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_side_under/hem",
+       "value": [
+        [
+         56,
+         110
+        ],
+        [
+         98,
+         106
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back/hem",
+       "value": [
+        [
+         104,
+         118
+        ],
+        [
+         135,
+         114
+        ],
+        [
+         180,
+         112
+        ],
+        [
+         225,
+         114
+        ],
+        [
+         256,
+         118
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back_under/hem",
+       "value": [
+        [
+         104,
+         114
+        ],
+        [
+         180,
+         110
+        ],
+        [
+         256,
+         114
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/0/hem",
+       "value": [
+        146,
+        138
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/1/hem",
+       "value": [
+        132,
+        140
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/2/hem",
+       "value": [
+        144,
+        136
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/3/hem",
+       "value": [
+        134,
+        142
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/4/hem",
+       "value": [
+        144,
+        136
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/5/hem",
+       "value": [
+        134,
+        142
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/6/hem",
+       "value": [
+        144,
+        136
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/7/hem",
+       "value": [
+        138,
+        146
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 7.8,
+    "tool_seconds": 3.7
+   },
+   {
+    "step": 33,
+    "tool": "look",
+    "why": "Verify the short spiky hair silhouette.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 60,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 1.3,
+    "tool_seconds": 1.7
+   },
+   {
+    "step": 34,
+    "tool": "edit",
+    "why": "The wide bob mass is the scalp cap reaching y 200; raise it above the hems.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "path": "head/hair/cap",
+       "value": [
+        [
+         0,
+         128
+        ],
+        [
+         40,
+         126
+        ],
+        [
+         55,
+         108
+        ],
+        [
+         90,
+         102
+        ],
+        [
+         108,
+         102
+        ],
+        [
+         120,
+         104
+        ],
+        [
+         180,
+         108
+        ],
+        [
+         240,
+         104
+        ],
+        [
+         252,
+         102
+        ],
+        [
+         270,
+         108
+        ],
+        [
+         305,
+         126
+        ],
+        [
+         320,
+         128
+        ],
+        [
+         360,
+         128
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/0/tip",
+       "value": 0
+      },
+      {
+       "path": "head/hair/rows/fringe/locks/7/tip",
+       "value": 0
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 7.6,
+    "tool_seconds": 3.8
+   },
+   {
+    "step": 35,
+    "tool": "look",
+    "why": "Check the cap fix removed the bob mass.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 60,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 1.0,
+    "tool_seconds": 1.5
+   },
+   {
+    "step": 36,
+    "tool": "edit",
+    "why": "The bob mass is the side lock groups; replace them with the back row covering the sides.",
+    "args": {
+     "name": "boy_qwen",
+     "changes": [
+      {
+       "op": "remove",
+       "path": "head/hair/rows/hair_side"
+      },
+      {
+       "op": "remove",
+       "path": "head/hair/rows/hair_side_under"
+      },
+      {
+       "path": "head/hair/rows/hair_back/a",
+       "value": [
+        80,
+        260
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back/hem",
+       "value": [
+        [
+         80,
+         122
+        ],
+        [
+         135,
+         116
+        ],
+        [
+         180,
+         112
+        ],
+        [
+         225,
+         116
+        ],
+        [
+         260,
+         122
+        ]
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back_under/a",
+       "value": [
+        80,
+        260
+       ]
+      },
+      {
+       "path": "head/hair/rows/hair_back_under/hem",
+       "value": [
+        [
+         80,
+         118
+        ],
+        [
+         180,
+         110
+        ],
+        [
+         260,
+         118
+        ]
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "seconds": 8.6,
+    "tool_seconds": 3.1
+   },
+   {
+    "step": 37,
+    "tool": "look",
+    "why": "Check the head after removing the side lock groups.",
+    "args": {
+     "name": "boy_qwen",
+     "y0": 60,
+     "y1": 260
+    },
+    "error": null,
+    "seconds": 0.9,
+    "tool_seconds": 1.5
+   },
+   {
+    "step": 38,
+    "tool": "done",
+    "why": "Hair, face, colours and clothes now match; remaining side mass is the scalp cover and further trims risk breaking the build.",
+    "seconds": 6.8
+   }
+  ],
+  "pack": "NVFP4",
+  "engine": "basalt 0.8.0"
+ }
+}

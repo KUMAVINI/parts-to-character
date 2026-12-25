@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later | Copyright (C) 2026 KUMAVINI -->
+<title>Character Studio</title>
+<style>
+  :root { --bg:#1f2128; --panel:#272a33; --line:#3a3e4a; --text:#e6e8ee; --dim:#9aa0ae; --acc:#7ae08c; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.45 system-ui,"Malgun Gothic",sans-serif; }
+  #app { display:grid; grid-template-columns:310px 1fr; height:100%; }
+  #side { background:var(--panel); border-right:1px solid var(--line); overflow-y:auto; padding:12px; }
+  #main { display:grid; grid-template-rows:1fr auto; min-width:0; min-height:0; }
+  #viewer { position:relative; min-height:0; }
+  #viewer canvas { display:block; }
+  #strip { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:8px; border-top:1px solid var(--line); background:#22252d; }
+  .viewbox h3 { margin:0 0 4px; font-size:12px; color:var(--dim); font-weight:600; display:flex; gap:6px; align-items:center; }
+  .thumbs { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; }
+  .thumbs figure { margin:0; background:repeating-conic-gradient(#30333c 0 25%, #282b33 0 50%) 0 0/16px 16px; border-radius:6px; height:110px; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+  .thumbs img { max-width:100%; max-height:100%; }
+  .thumbs figcaption { position:absolute; left:3px; bottom:2px; font-size:10px; color:#fff; background:rgba(0,0,0,.5); padding:0 4px; border-radius:3px; }
+  h1 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--dim); font-size:11px; margin-bottom:8px; }
+  h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 6px; }
+  textarea { width:100%; height:70px; resize:vertical; background:#1b1d23; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; font:12px/1.4 inherit; }
+  .row { display:flex; gap:4px; flex-wrap:wrap; }
+  button { background:#323642; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; cursor:pointer; font:inherit; }
+  button:hover:not(:disabled) { border-color:#5a6072; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:#2f4a36; border-color:var(--acc); color:#d9ffe0; }
+  button.on { background:#2f4a36; border-color:var(--acc); }
+  button.wide { flex:1; }
+  button.mini { padding:0 6px; font-size:11px; }
+  .field { display:grid; grid-template-columns:1fr 110px 44px; align-items:center; gap:6px; margin:3px 0; }
+  .field span { color:var(--dim); font-size:12px; }
+  .field output { font-size:11px; text-align:right; }
+  input[type=number] { width:100%; background:#1b1d23; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:3px 5px; }
+  input[type=range] { width:100%; }
+  .pick { display:grid; grid-template-columns:70px 1fr; align-items:center; gap:6px; margin:4px 0; }
+  .pick span { color:var(--dim); font-size:12px; }
+  select, input[type=text] { width:100%; min-width:0; background:#1b1d23; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:4px 5px; font:inherit; }
+  progress { width:100%; accent-color:var(--acc); }
+  #llmPlan { border:1px solid var(--line); border-radius:6px; padding:8px; margin-top:6px; font-size:12px; }
+  #llm .hint, #llmPlan { overflow-wrap:anywhere; }
+  #llm .warn { color:#ffc38a; }
+  #llmState { text-transform:none; letter-spacing:0; } #llmState.ok { color:var(--acc); }
+  label.chk { display:flex; align-items:center; gap:6px; margin:3px 0; cursor:pointer; }
+  #busy { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,16,20,.55); font-size:15px; z-index:5; text-align:center; padding:20px; white-space:pre-wrap; }
+  #busy.on { display:flex; }
+  #status { position:absolute; left:10px; top:10px; background:rgba(0,0,0,.5); padding:6px 10px; border-radius:6px; font-size:12px; max-width:60%; white-space:pre-wrap; }
+  #status.err { color:#ff9a9a; }
+  #viewOpts { position:absolute; right:10px; top:10px; display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; max-width:50%; }
+  #stats { position:absolute; left:10px; bottom:10px; background:rgba(0,0,0,.45); padding:5px 9px; border-radius:6px; font-size:11px; color:var(--dim); }
+  .hint { color:var(--dim); font-size:11px; margin-top:4px; }
+  #drop { border:2px dashed #55607a; border-radius:10px; padding:22px 10px; text-align:center; cursor:pointer; background:#21242c; }
+  #drop:hover, body.drag #drop { border-color:var(--acc); background:#26332b; }
+  #drop b { display:block; font-size:14px; margin-bottom:4px; }
+  summary { cursor:pointer; color:var(--dim); font-size:12px; padding:4px 0; }
+  .step { border:1px solid var(--line); border-radius:8px; padding:8px; margin-top:8px; }
+</style>
+<script src="i18n.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <button class="mini" id="lang" style="float:right"></button>
+    <h1>Character Studio</h1>
+    <div class="sub">이미지 한 장 → 색 입힌 3D 모델 (캐릭터·동물·물건)</div>
+
+    <div class="step">
+      <h2>이미지만 넣으면 완성</h2>
+      <div id="drop" role="button" tabindex="0"><b>이미지를 끌어다 놓거나 클릭</b>
+        <span class="hint">캐릭터, 동물, 물건 모두 돼요.<br>정면·측면·뒷면이 한 장에 있는 시트나 여러 장도 알아서 나눠요.</span></div>
+      <details style="margin-top:8px"><summary>모양 조절</summary>
+        <div class="field"><span>세밀함</span><input type="range" id="s_detail" min="128" max="512" step="32" value="448"><output></output></div>
+        <div class="field"><span>삼각형 수</span><input type="range" id="s_faces" min="2000" max="180000" step="2000" value="120000"><output></output></div>
+        <div class="field"><span>두께</span><input type="range" id="s_depth" min="0.3" max="2" step="0.05" value="1"><output></output></div>
+        <div class="field"><span>입체감</span><input type="range" id="s_relief" min="0" max="2" step="0.1" value="1"><output></output></div>
+        <div class="field"><span>표면 다듬기</span><input type="range" id="s_smooth" min="0" max="3" step="0.1" value="0.8"><output></output></div>
+        <div class="field"><span>크기 (m)</span><input type="range" id="s_height_m" min="0.05" max="3" step="0.05" value="1.6"><output></output></div>
+        <label class="chk"><input type="checkbox" id="s_use_body" checked> 서 있는 사람이면 기준 몸으로 두께 맞추기</label>
+        <label class="chk"><input type="checkbox" id="s_use_side" checked> 측면 이미지가 있으면 사용</label>
+      </details>
+      <div class="row" style="margin-top:6px"><button class="wide primary" id="sculpt">지금 이미지로 다시 만들기</button></div>
+      <div class="row" id="dlModel" style="margin-top:6px">
+        <button class="wide mini" data-ext="glb">GLB</button><button class="wide mini" data-ext="obj">OBJ</button><button class="wide mini" data-ext="stl">STL</button><button class="wide mini" data-ext="3mf">3MF</button><button class="wide mini" data-ext="step">STEP</button>
+      </div>
+      <div class="hint">색까지 들어 있는 건 GLB예요. 사진에 안 보이는 뒷면과 옆면은 추측이라, 측면·뒷면 이미지를 함께 넣으면 훨씬 정확해져요.</div>
+    </div>
+
+    <div class="step" id="llm">
+      <h2>로컬 AI (Qwen4-35B-A3B) <span id="llmState"></span></h2>
+      <div class="hint" id="llmPc"></div>
+      <div class="pick"><span>엔진</span><select id="llmEngine"></select></div>
+      <div class="pick"><span>모델 크기</span><select id="llmPack"></select></div>
+      <div class="hint" id="llmNote"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="wide" id="llmInstall">설치</button><button class="wide primary" id="llmStart">시작</button><button class="wide" id="llmStop">정지</button>
+      </div>
+      <div id="llmPlan" hidden></div>
+      <div id="llmJob" hidden><progress id="llmBar" max="1" value="0"></progress><div class="hint" id="llmStep"></div><button class="mini" id="llmCancel">멈추기</button></div>
+      <details><summary>폴더</summary>
+        <div class="hint" id="llmFolders"></div>
+        <input type="text" id="llmPath" placeholder="전체 경로" aria-label="전체 경로">
+        <div class="row" style="margin-top:4px"><button class="wide mini" id="llmUse">이 안의 엔진·모델도 쓰기</button><button class="wide mini" id="llmPut">앞으로 여기에 설치</button></div>
+      </details>
+      <div class="hint">만든 블록 모델을 그림과 비교해 고치는 데 써요. 3D 모델 만들기는 이게 없어도 돼요. 그래픽 메모리를 거의 다 쓰니, 새 이미지를 넣거나 생성할 때는 정지해 주세요.</div>
+    </div>
+
+    <details id="advanced"><summary>그림 생성 · 블록(복셀) 만들기</summary>
+    <div class="step">
+      <h2>0. 기준 몸 (VRoid CC0 샘플)</h2>
+      <div class="field"><span>키 (m)</span><input type="range" id="b_height_m" min="0.3" max="2.0" step="0.05" value="1.6"><output></output></div>
+      <div class="field"><span>팔 벌림 (°)</span><input type="range" id="b_arm_angle" min="10" max="80" step="5" value="40"><output></output></div>
+      <div class="field"><span>다리 벌림 (°)</span><input type="range" id="b_leg_spread" min="0" max="15" step="1" value="4"><output></output></div>
+      <div class="row"><button class="wide primary" id="buildBody">몸 적용</button><button class="wide" id="showBody2">몸 보기</button></div>
+      <div class="hint">다섯 방향 이미지가 이 몸의 포즈와 카메라를 그대로 따라 그려져요. 몸을 바꾸면 이미지를 다시 생성하세요.</div>
+    </div>
+
+    <div class="step">
+      <h2>1. 캐릭터 이미지 (5방향)</h2>
+      <textarea id="prompt">1girl, solo, silver hair, long hair, blue eyes, school uniform, pleated skirt, loafers</textarea>
+      <div class="field"><span>시드</span><input type="number" id="seed" value="1234"><button id="dice" title="무작위">🎲</button></div>
+      <div class="field"><span>스텝</span><input type="range" id="steps" min="12" max="50" value="28"><output></output></div>
+      <div class="field"><span>몸 따르기</span><input type="range" id="depthStrength" min="0" max="1.2" step="0.05" value="0.6"><output></output></div>
+      <div class="row"><button class="wide primary" id="genAll">정면·측면·뒷면 한 장으로 생성 (권장)</button></div>
+      <div class="row" style="margin-top:4px">
+        <button class="wide mini" data-gen="front">정면</button>
+        <button class="wide mini" data-gen="front3q">앞 사선</button>
+        <button class="wide mini" data-gen="side">측면</button>
+        <button class="wide mini" data-gen="back3q">뒤 사선</button>
+        <button class="wide mini" data-gen="back">뒷면</button>
+      </div>
+      <div class="hint">"한 장으로 생성"은 정면·측면·뒷면을 캐릭터 시트 한 장에 같이 그려서 머리 길이·옷이 방향마다 같게 나와요 (약 1분). 아래 버튼은 한 방향만 따로 다시 그려요 (사선은 색을 보탤 때만 쓰여요). 직접 그린 그림은 아래 칸의 ⬆ 버튼으로 올리면 몸 크기에 맞춰 정렬돼요.</div>
+    </div>
+
+    <div class="step">
+      <h2>2. 블록으로 쌓기</h2>
+      <div class="field"><span>키 (블록 수)</span><input type="range" id="resolution" min="32" max="640" step="8" value="512"><output></output></div>
+      <div class="field"><span>색 수 (0=제한 없음)</span><input type="range" id="palette" min="0" max="64" step="1" value="0"><output></output></div>
+      <div class="field"><span>옷·머리 여유 (m)</span><input type="range" id="max_offset" min="0.02" max="0.3" step="0.01" value="0.12"><output></output></div>
+      <div class="field"><span>채움 기준</span><input type="range" id="coverage" min="0.1" max="0.9" step="0.05" value="0.4"><output></output></div>
+      <div class="field"><span>표면 다듬기 (블록)</span><input type="range" id="smooth" min="0" max="3" step="0.1" value="0.6"><output></output></div>
+      <label class="chk"><input type="checkbox" id="use_normals" checked> 법선 맵으로 앞뒤 표면 만들기 (ECON 방식, 권장)</label>
+      <label class="chk"><input type="checkbox" id="round" checked> 부위마다 둥글게 (실루엣 부풀리기, 사람 아닌 것도 OK)</label>
+      <label class="chk"><input type="checkbox" id="use_body" checked> 사람 기준 몸 사용 (끄면 동물·마스코트·물건도 이미지만으로)</label>
+      <label class="chk"><input type="checkbox" id="use_depth" checked> 깊이 맵으로 두께 맞추기</label>
+      <label class="chk"><input type="checkbox" id="use_side"> 측면 이미지 사용</label>
+      <label class="chk"><input type="checkbox" id="back_silhouette"> 뒷면 실루엣도 사용 (3방향일 때만, 머리가 잘릴 수 있어요)</label>
+      <div class="row"><button class="wide primary" id="build">블록으로 쌓기</button></div>
+      <div class="row"><button class="wide" id="paint" title="앞·뒤 이미지가 잘 못 보는 옆면을 SDXL이 모델 위에 직접 그려 채워요. 한 번 그리면 다음 쌓기에도 계속 쓰여요.">옆면 그려 채우기 (SDXL, 2~3분)</button></div>
+      <div class="row"><button class="wide" id="review">Qwen4로 검수하고 고치기 (로컬 AI 필요)</button></div>
+      <div class="hint" id="reviewLog"></div>
+      <div class="hint">작은 블록을 많이 쌓을수록 이어진 표면처럼 보여요 (512 권장, 640이면 1분쯤 걸려요). 이미지가 4방향 이상이면 두 방향 이상이 "없다"고 할 때만 블록을 깎아서, 한 장이 틀려도 머리카락이 잘리지 않아요. 표면 다듬기는 층마다 들쭉날쭉한 턱을 없애요. 블록 수만 바꿀 때는 이미지를 다시 만들 필요 없어요.</div>
+    </div>
+
+    <button class="wide" id="auto" style="width:100%;margin-top:8px">전체 자동 (시트 생성 → 블록 쌓기)</button>
+
+    <div class="step">
+      <h2>3. 내보내기 · 복셀 에디터</h2>
+      <div class="row">
+        <button class="wide" id="dlGlb">블록 GLB</button>
+        <button class="wide" id="dlPng">PNG 캡처</button>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <button class="wide" id="toEditor">복셀 에디터로 보내기</button>
+        <button class="wide" id="fromEditor">에디터에서 가져오기</button>
+      </div>
+      <div class="hint" id="editorHint">에디터에서 블록을 하나씩 고친 뒤 "가져오기"로 다시 불러올 수 있어요. 에디터는 키 64블록까지 받아서, 그보다 크면 줄여서 보내요. 결과는 character-studio\output 에도 저장돼요.</div>
+    </div>
+    </details>
+  </aside>
+
+  <section id="main">
+    <div id="viewer">
+      <div id="status">준비됐어요. 이미지를 넣어 주세요.</div>
+      <div id="viewOpts">
+        <button id="showBody">몸</button><button id="showModel">모델</button><button id="showBlocks">블록</button>
+        <span style="width:8px"></span>
+        <button id="optToon" class="on" title="애니 그림체처럼 명암을 몇 단계로 끊고 외곽선을 그려요">툰</button><button id="optColor">색상</button><button id="optClay">점토</button>
+        <button id="optSmooth" class="on" title="블록 면 대신 전체 모양을 따라 빛을 받게 해서 비스듬히 봐도 줄무늬가 안 생겨요">매끈한 조명</button>
+        <button id="optEdge">블록 선</button><button id="optTurn">회전</button>
+      </div>
+      <div id="stats"></div>
+      <div id="busy">작업 중…</div>
+    </div>
+    <div id="strip"></div>
+  </section>
+</div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<input type="file" id="autoIn" accept="image/*" multiple hidden>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = id => document.getElementById(id);
+const VIEWS = { front: '정면', front3q: '앞 사선', side: '측면', back3q: '뒤 사선', back: '뒷면' };
+
+// ---------- 이미지 칸 ----------
+$('strip').innerHTML = Object.entries(VIEWS).map(([v, name]) => `
+  <div class="viewbox"><h3>${name}
+    <button class="mini" data-up="${v}" title="이미지 올리기">⬆</button>
+    <button class="mini" data-clear="${v}" title="지우기">✕</button></h3>
+    <div class="thumbs">
+      <figure><img id="${v}Cond" alt=""><figcaption>몸 조건</figcaption></figure>
+      <figure><img id="${v}Image" alt=""><figcaption>이미지</figcaption></figure>
+      <figure><img id="${v}Cutout" alt=""><figcaption>배경 제거</figcaption></figure>
+      <figure><img id="${v}Depth" alt=""><figcaption>깊이</figcaption></figure>
+    </div></div>`).join('');
+
+// ---------- 3D 뷰어 ----------
+const box = $('viewer');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.localClippingEnabled = true;
+box.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2b2d35);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+camera.position.set(1.2, 1.1, 2.6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.8, 0);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x50586a, 1.4));
+const keyL = new THREE.DirectionalLight(0xffffff, 1.5); keyL.position.set(2, 3, 3); scene.add(keyL);
+const rimL = new THREE.DirectionalLight(0xffffff, 0.6); rimL.position.set(-2, 2, -3); scene.add(rimL);
+const grid = new THREE.GridHelper(4, 40, 0x6a7080, 0x3a3e4a); scene.add(grid);
+
+// 층층이 쌓이는 연출: 블록 한 층씩 위로 올라가는 자르기 평면
+const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100);
+// 블록 선: 메시의 로컬 좌표를 블록 크기로 나눠 칸 경계를 어둡게 칠해요.
+const edgeU = { uBlock: { value: 0.025 }, uEdge: { value: 0.0 } };
+function blockMaterial(opts) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, flatShading: false, clippingPlanes: [clip], ...opts });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, edgeU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal;\nuniform float uBlock;\nuniform float uEdge;')
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        vec3 g = vLocal / uBlock;
+        vec3 n = abs(normalize(cross(dFdx(vLocal), dFdy(vLocal))));
+        vec3 d = 0.5 - abs(fract(g) - 0.5);
+        if (n.x > n.y && n.x > n.z) d.x = 1.0; else if (n.y > n.z) d.y = 1.0; else d.z = 1.0;
+        float m = min(d.x, min(d.y, d.z));
+        float w = max(fwidth(m), 1e-4);
+        float line = 1.0 - smoothstep(0.03, 0.03 + w * 1.5, m);
+        gl_FragColor.rgb *= 1.0 - 0.32 * line * uEdge;`);
+  };
+  return m;
+}
+// 툰: 명암을 3단계로 끊어요 (애니 채색처럼)
+const toonRamp = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+toonRamp.minFilter = toonRamp.magFilter = THREE.NearestFilter; toonRamp.needsUpdate = true;
+function toonMaterial(opts) {
+  const m = blockMaterial(opts);                     // 블록 선·층 연출은 그대로 쓰고
+  const t = new THREE.MeshToonMaterial({ gradientMap: toonRamp, clippingPlanes: [clip], ...opts });
+  t.onBeforeCompile = m.onBeforeCompile;
+  return t;
+}
+// 외곽선: 같은 모양을 법선 방향으로 조금 부풀려 뒷면만 어둡게 그려요 (inverted hull)
+const outlineU = { uOutline: { value: 0.0035 } };
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x2a2026, side: THREE.BackSide, clippingPlanes: [clip] });
+outlineMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, outlineU);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOutline;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * uOutline;');
+};
+const mats = {
+  toon: toonMaterial({ vertexColors: true }),
+  color: blockMaterial({ vertexColors: true }),
+  clay: blockMaterial({ color: 0xd9d2c8 }),
+  body: new THREE.MeshStandardMaterial({ color: 0xd9d2c8, roughness: 0.6, metalness: 0 }),
+};
+const models = { body: null, blocks: null, model: null };
+let showing = 'model', shade = 'toon', turn = false, buildAnim = null;
+
+function applyShade() {
+  for (const [kind, m] of Object.entries(models)) {
+    if (!m) continue;
+    m.visible = kind === showing;
+    m.traverse(o => {
+      if (o.isMesh && !o.userData.outline) o.material = kind === 'body' ? mats.body : (kind === 'model' ? m.userData.mats : mats)[shade];
+      if (o.userData.outline) o.visible = shade === 'toon';
+    });
+  }
+  $('showBody').classList.toggle('on', showing === 'body');
+  $('showBlocks').classList.toggle('on', showing === 'blocks');
+  $('showModel').classList.toggle('on', showing === 'model');
+  for (const id of ['optSmooth', 'optEdge']) $(id).style.display = showing === 'blocks' ? '' : 'none';
+  $('optToon').classList.toggle('on', shade === 'toon');
+  $('optColor').classList.toggle('on', shade === 'color');
+  $('optClay').classList.toggle('on', shade === 'clay');
+}
+$('showBody').onclick = $('showBody2').onclick = async () => {
+  if (!models.body) await loadModel('body');
+  showing = 'body'; applyShade();
+};
+$('showBlocks').onclick = () => { showing = 'blocks'; applyShade(); };
+$('showModel').onclick = () => { showing = 'model'; applyShade(); };
+$('optToon').onclick = () => { shade = 'toon'; applyShade(); };
+$('optColor').onclick = () => { shade = 'color'; applyShade(); };
+$('optClay').onclick = () => { shade = 'clay'; applyShade(); };
+// 매끈한 조명: GLB에 들어 있는 "전체 모양" 법선을 쓰고, 끄면 블록 면마다 따로 빛을 받아요.
+$('optSmooth').onclick = () => {
+  const on = $('optSmooth').classList.toggle('on');
+  for (const k of ['toon', 'color', 'clay']) { mats[k].flatShading = !on; mats[k].needsUpdate = true; }
+};
+$('optEdge').onclick = () => { edgeU.uEdge.value = edgeU.uEdge.value ? 0 : 1; $('optEdge').classList.toggle('on', !!edgeU.uEdge.value); };
+$('optTurn').onclick = () => { turn = !turn; $('optTurn').classList.toggle('on', turn); };
+
+function resize() {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(box); resize();
+renderer.setAnimationLoop(t => {
+  if (turn) for (const m of Object.values(models)) if (m) m.rotation.y += 0.01;
+  if (buildAnim) {
+    const k = Math.min(1, (t - buildAnim.start) / buildAnim.ms);
+    const layers = Math.ceil(k * buildAnim.n);                 // 한 층씩 끊어서 올라가요
+    clip.constant = buildAnim.y0 + layers * edgeU.uBlock.value + 1e-4;
+    if (k >= 1) { clip.constant = 100; buildAnim = null; }
+  }
+  controls.update(); renderer.render(scene, camera);
+});
+
+async function loadModel(kind, animate = false) {
+  const url = { body: '/api/body.glb', blocks: '/api/blocks.glb', model: '/api/model.glb' }[kind] + '?t=' + Date.now();
+  const gltf = await new GLTFLoader().loadAsync(url);
+  if (models[kind]) {
+    scene.remove(models[kind]);
+    models[kind].traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    for (const x of Object.values(models[kind].userData.mats || {})) { x.map?.dispose(); x.dispose(); }
+  }
+  const m = gltf.scene;
+  if (kind === 'body') m.traverse(o => { if (o.isMesh) o.geometry.computeVertexNormals(); });
+  // 블록 색은 이미지에서 온 sRGB 값이라 three.js가 쓰는 선형 색으로 바꿔요 (안 하면 허옇게 바래 보여요)
+  if (kind === 'blocks') m.traverse(o => {
+    const c = o.isMesh && o.geometry.getAttribute('color');
+    if (!c) return;
+    const col = new THREE.Color();
+    for (let i = 0; i < c.count; i++) { col.setRGB(c.getX(i), c.getY(i), c.getZ(i)).convertSRGBToLinear(); c.setXYZ(i, col.r, col.g, col.b); }
+    c.needsUpdate = true;
+  });
+  if (kind === 'model') {                              // 텍스처 하나를 세 가지 재질이 같이 써요
+    let map = null; m.traverse(o => { if (o.isMesh) map = o.material.map || map; });
+    if (map) map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    m.userData.mats = {
+      toon: new THREE.MeshToonMaterial({ map, gradientMap: toonRamp }),
+      color: new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0 }),
+      clay: new THREE.MeshStandardMaterial({ color: 0xd9d2c8, roughness: 0.8, metalness: 0 }),
+    };
+  }
+  if (kind !== 'body') {
+    const meshes = []; m.traverse(o => { if (o.isMesh) meshes.push(o); });
+    for (const o of meshes) {
+      const line = new THREE.Mesh(o.geometry, outlineMat);
+      line.userData.outline = true; o.add(line);
+    }
+  }
+  const other = Object.values(models).find(o => o && o !== models[kind]);
+  if (other) m.rotation.y = other.rotation.y;
+  models[kind] = m; scene.add(m);
+  showing = kind; applyShade();
+  const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  if (!loadModel.framed) {
+    const r = Math.max(s.x, s.y, s.z) / 2 / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.1;
+    controls.target.copy(c);
+    camera.position.copy(c).add(new THREE.Vector3(0.45, 0.25, 1).normalize().multiplyScalar(r));
+    grid.scale.setScalar(Math.max(0.25, s.y / 1.6));
+    loadModel.framed = true;
+  }
+  if (animate) buildAnim = { start: performance.now(), ms: 2200, y0: b.min.y, n: Math.round(s.y / edgeU.uBlock.value) };
+}
+
+// ---------- UI helpers ----------
+document.querySelectorAll('.field input[type=range]').forEach(r => {
+  const out = r.parentElement.querySelector('output');
+  const upd = () => out.textContent = r.value; r.addEventListener('input', upd); upd();
+});
+$('dice').onclick = () => { $('seed').value = Math.floor(Math.random() * 2 ** 31); };
+function status(msg, err = false) { const s = $('status'); s.textContent = msg; s.classList.toggle('err', err); }
+let busyCount = 0, haveBlocks = false;
+function busy(on, msg) {
+  busyCount += on ? 1 : -1;
+  $('busy').classList.toggle('on', busyCount > 0);
+  if (msg) $('busy').textContent = msg;
+  document.querySelectorAll('#side button, #strip button').forEach(b => { if (!b.closest('#llm') && b.id !== 'lang') b.disabled = busyCount > 0; });
+  if (busyCount === 0) refreshButtons();
+}
+function refreshButtons() {
+  $('dlGlb').disabled = $('toEditor').disabled = !haveBlocks;
+  $('showBlocks').disabled = !models.blocks;
+  $('showModel').disabled = !models.model;
+  document.querySelectorAll('[data-ext]').forEach(b => b.disabled = !models.model);
+}
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let msg = r.status + ' ' + r.statusText;
+    try { const j = await r.json(); msg = j.detail || msg; } catch {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+function showView(v) { $(v.view + 'Image').src = v.image; $(v.view + 'Cutout').src = v.cutout; $(v.view + 'Depth').src = v.depth; }
+function showCond(cond) { for (const [v, src] of Object.entries(cond)) $(v + 'Cond').src = src; }
+const vals = ids => Object.fromEntries(ids.map(id => [id, $(id).type === 'checkbox' ? $(id).checked : +$(id).value]));
+function blockStats(s) {
+  if (s.block_m) edgeU.uBlock.value = s.block_m;
+  $('stats').textContent = `블록 ${s.blocks.toLocaleString()}개` + (s.surface_blocks ? ` (겉면 ${s.surface_blocks.toLocaleString()})` : '') +
+    ` · 격자 ${s.grid.join('×')} · 블록 한 칸 ${(s.block_m * 100).toFixed(1)}cm` +
+    (s.colors ? ` · 색 ${s.colors}개` : '') + (s.from_editor ? ' · 에디터에서 가져옴' : '') +
+    (s.seconds != null ? ` · ${s.seconds}s` : '');
+}
+
+// ---------- 이미지 → 모델 ----------
+const sculptOpts = () => Object.fromEntries(['detail', 'faces', 'depth', 'relief', 'smooth', 'height_m', 'use_body', 'use_side']
+  .map(k => [k, $('s_' + k).type === 'checkbox' ? $('s_' + k).checked : +$('s_' + k).value]));
+function modelStats(s) {
+  $('stats').textContent = `삼각형 ${s.faces.toLocaleString()}개 · ${s.size_m.map(x => x.toFixed(2)).join('×')}m · ` +
+    (s.watertight ? '빈틈없는 솔리드' : '열린 메시') + (s.seconds != null ? ` · ${s.seconds}s` : '');
+}
+async function withProgress(first, job) {
+  busy(true, first);
+  const poll = setInterval(async () => {
+    try { const p = await api('/api/progress'); if (p.step) $('busy').textContent = p.step; } catch {}
+  }, 700);
+  try { return await job(); } finally { clearInterval(poll); busy(false); }
+}
+async function showNewModel(s) { modelStats(s); loadModel.framed = false; await loadModel('model'); refreshButtons(); }
+async function autoModel(files) {
+  files = [...files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) { status('이미지 파일을 넣어 주세요', true); return; }
+  if (busyCount) return;
+  try {
+    await withProgress('이미지를 읽는 중…', async () => {
+      const fd = new FormData(); files.forEach(f => fd.append('files', f)); fd.append('options', JSON.stringify(sculptOpts()));
+      const r = await api('/api/auto', { method: 'POST', body: fd });
+      for (const v of Object.keys(VIEWS)) ['Image', 'Cutout', 'Depth'].forEach(k => $(v + k).removeAttribute('src'));
+      r.views.forEach(showView);
+      await showNewModel(r.stats);
+      status(`완성! ${r.views.map(v => VIEWS[v.view]).join('·')} 이미지로 만들었어요 (${r.seconds}s)`);
+    });
+  } catch (e) { status('만들기 실패: ' + e.message, true); }
+}
+$('drop').onclick = () => { if (!busyCount) $('autoIn').click(); };
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('drop').click(); } };
+$('autoIn').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) autoModel(f); };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); autoModel(e.dataTransfer.files); });
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) autoModel(f); });
+$('sculpt').onclick = async () => {
+  try {
+    await withProgress('3D로 만드는 중…', async () => {
+      const s = await post('/api/sculpt', sculptOpts()); await showNewModel(s); status(`완성 (${s.seconds}s)`);
+    });
+  } catch (e) { status('만들기 실패: ' + e.message, true); }
+};
+document.querySelectorAll('[data-ext]').forEach(b => b.onclick = () => {
+  const a = document.createElement('a'); a.href = '/api/model.' + b.dataset.ext; a.download = 'model.' + b.dataset.ext; a.click();
+});
+
+// ---------- actions ----------
+$('buildBody').onclick = async () => {
+  busy(true, '기준 몸 만드는 중…');
+  try {
+    const r = await post('/api/body', { height_m: +$('b_height_m').value, arm_angle: +$('b_arm_angle').value,
+                                        leg_spread: +$('b_leg_spread').value });
+    showCond(r.cond);
+    loadModel.framed = false; await loadModel('body');
+    status(`몸 적용 (${r.info.title}, ${r.info.license}, ${r.seconds}s). 이미지를 다시 생성하세요.`);
+  } catch (e) { status('몸 만들기 실패: ' + e.message, true); }
+  finally { busy(false); }
+};
+async function generate(view) {
+  busy(true, `${VIEWS[view]} 이미지 생성 중…\n(처음엔 모델 로딩으로 1~2분 걸려요)`);
+  try {
+    const v = await post('/api/generate', { view, prompt: $('prompt').value, seed: +$('seed').value,
+      steps: +$('steps').value, depth_strength: +$('depthStrength').value });
+    showView(v); status(`${VIEWS[view]} 이미지 완료 (${v.seconds}s)`); return true;
+  } catch (e) { status(`${VIEWS[view]} 이미지 생성 실패: ` + e.message, true); return false; }
+  finally { busy(false); }
+}
+async function generateAll() {
+  busy(true, '캐릭터 시트 생성 중… (정면·측면·뒷면, 약 1분)\n(처음엔 모델 로딩으로 1~2분 더 걸려요)');
+  try {
+    const r = await post('/api/generate_sheet', { prompt: $('prompt').value, seed: +$('seed').value,
+      steps: +$('steps').value, depth_strength: +$('depthStrength').value });
+    r.views.forEach(showView);
+    for (const v of r.cleared || []) ['Image', 'Cutout', 'Depth'].forEach(k => $(v + k).removeAttribute('src'));
+    status(`정면·측면·뒷면 이미지 완료 (${r.seconds}s)`); return true;
+  } catch (e) { status('캐릭터 시트 생성 실패: ' + e.message, true); return false; }
+  finally { busy(false); }
+}
+async function upload(view, file) {
+  busy(true, '배경 제거 + 깊이 추정 + 몸에 맞춰 정렬 중…');
+  try {
+    const fd = new FormData(); fd.append('file', file);
+    showView(await api('/api/upload/' + view, { method: 'POST', body: fd }));
+    status(`${VIEWS[view]} 이미지를 불러왔어요`);
+  } catch (e) { status('업로드 실패: ' + e.message, true); }
+  finally { busy(false); }
+}
+let lastRegions = [], lastMinThickness = 0.04;   // set by the Qwen4 review (no slider for them)
+async function build() {
+  busy(true, '블록 쌓는 중…');
+  try {
+    const s = await post('/api/blocks', Object.assign(vals(['resolution', 'palette', 'max_offset', 'coverage', 'smooth', 'use_normals', 'round', 'use_body', 'use_depth', 'use_side', 'back_silhouette']), { regions: lastRegions, min_thickness: lastMinThickness }));
+    blockStats(s); haveBlocks = true; await loadModel('blocks', true);
+    status('블록 캐릭터 완성'); return true;
+  } catch (e) { status('블록 쌓기 실패: ' + e.message, true); return false; }
+  finally { busy(false); }
+}
+
+document.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => generate(b.dataset.gen));
+$('genAll').onclick = generateAll;
+let upView = 'front';
+document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { upView = b.dataset.up; $('fileIn').click(); });
+$('fileIn').onchange = e => { if (e.target.files[0]) upload(upView, e.target.files[0]); e.target.value = ''; };
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = async () => {
+  const v = b.dataset.clear;
+  await api('/api/view/' + v, { method: 'DELETE' });
+  ['Image', 'Cutout', 'Depth'].forEach(k => $(v + k).removeAttribute('src'));
+  status(`${VIEWS[v]} 이미지를 지웠어요`);
+});
+$('build').onclick = build;
+$('paint').onclick = async () => {
+  busy(true, 'SDXL이 옆면을 그리는 중… (2~3분)');
+  try {
+    const s = await post('/api/paint', Object.assign(vals(['resolution', 'palette', 'max_offset', 'coverage', 'smooth', 'use_normals', 'round', 'use_body', 'use_depth', 'use_side', 'back_silhouette']),
+      { regions: lastRegions, min_thickness: lastMinThickness, prompt: $('prompt').value, seed: +$('seed').value }));
+    blockStats(s); haveBlocks = true; await loadModel('blocks', true);
+    status(`옆면 ${s.painted_views}방향을 그려 채웠어요`);
+  } catch (e) { status('옆면 그리기 실패: ' + e.message, true); }
+  finally { busy(false); }
+};
+$('review').onclick = async () => {
+  busy(true, 'Qwen4가 검수하는 중… (1분쯤)');
+  try {
+    const s = await post('/api/review', Object.assign(vals(['resolution', 'palette', 'max_offset', 'coverage', 'smooth', 'use_normals', 'round', 'use_body', 'use_depth', 'use_side', 'back_silhouette']), { rounds: 3, regions: lastRegions, min_thickness: lastMinThickness }));
+    lastRegions = (s.params && s.params.regions) || []; lastMinThickness = (s.params && s.params.min_thickness) || 0.04;
+    blockStats(s); haveBlocks = true; await loadModel('blocks', true);
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    $('reviewLog').innerHTML = (s.review || []).map(r =>
+      `<b>${r.round}회차</b> 점수 ${esc(r.score ?? '-')}/10 · 문제: ${esc((r.problems || []).join(' / '))}<br>` +
+      `선택: ${esc(typeof r.picked === 'string' ? '현재 유지' : JSON.stringify(r.picked))} — ${esc(r.why || '')}`).join('<br>');
+    for (const [k, v] of Object.entries(s.params || {})) {
+      const el = $(k); if (!el) continue;
+      if (el.type === 'checkbox') el.checked = !!v; else { el.value = v; el.dispatchEvent(new Event('input')); }
+    }
+    status('검수·수정 완료');
+  } catch (e) { status('검수 실패: ' + e.message, true); }
+  busy(false);
+};
+$('auto').onclick = async () => { if (await generateAll()) await build(); };
+$('dlGlb').onclick = () => { location.href = '/api/blocks.glb'; };
+$('dlPng').onclick = () => {
+  const a = document.createElement('a'); a.download = 'character.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click();
+};
+$('toEditor').onclick = async () => {
+  busy(true, '복셀 에디터 형식으로 바꾸는 중…');
+  try {
+    const data = await post('/api/editor/export');
+    localStorage.setItem('sculta-voxel-autosave', JSON.stringify(data));
+    window.open('/sculta/voxel-studio/', '_blank');
+    status(`블록 ${data.voxels.length}개로 복셀 에디터를 열었어요. 고친 뒤 "에디터에서 가져오기"를 누르세요.`);
+  } catch (e) { status('보내기 실패: ' + e.message, true); }
+  finally { busy(false); }
+};
+$('fromEditor').onclick = async () => {
+  const raw = localStorage.getItem('sculta-voxel-autosave');
+  if (!raw) { status('복셀 에디터에 저장된 작업이 없어요', true); return; }
+  busy(true, '에디터 블록을 가져오는 중…');
+  try {
+    const s = await post('/api/editor/import', { voxels: JSON.parse(raw).voxels, height_m: +$('b_height_m').value });
+    blockStats(s); haveBlocks = true; await loadModel('blocks', true);
+    status('에디터 블록을 가져왔어요');
+  } catch (e) { status('가져오기 실패: ' + e.message, true); }
+  finally { busy(false); }
+};
+
+// ---------- 로컬 AI (엔진 고르기·설치·시작) ----------
+let L = null, llmTimer = 0;
+const gb = b => (b / 2 ** 30).toFixed(1) + 'GB';
+const lines = (el, ...parts) => el.replaceChildren(...parts.map(p => { const e = document.createElement(p.tag || 'div'); e.textContent = p.text; if (p.cls) e.className = p.cls; return e; }));
+const picked = () => ({ engine: $('llmEngine').value, pack: $('llmPack').value });
+function llmPacks() {
+  const e = L.engines[$('llmEngine').value], saved = L.engine === $('llmEngine').value && e.packs.find(p => p.name === L.pack);
+  const want = (saved || e.packs.find(p => p.have) || { name: e.recommended }).name;
+  $('llmPack').replaceChildren(...e.packs.map(p => new Option(p.name + (p.gb ? ` · ${p.gb}GB` : '') + (p.have ? ' · 있음' : '') + (p.name === e.recommended ? ' · 추천' : ''), p.name, false, p.name === want)));
+}
+function llmShow() {
+  const e = L.engines[$('llmEngine').value], p = e.packs.find(p => p.name === $('llmPack').value) || {}, g = L.computer.gpu, r = L.running, j = L.job;
+  const self = $('llmEngine').value === 'strata';                     // Strata는 첫 시작 때 모델을 직접 받아요
+  $('llmState').textContent = { ready: '● 켜짐', loading: '◌ 여는 중…', off: '○ 꺼짐' }[L.state]; $('llmState').classList.toggle('ok', L.state === 'ready');
+  $('llmPc').textContent = g ? `이 PC: ${g.name} · 그래픽 메모리 ${g.vram}GB · RAM ${L.computer.ram}GB` : `이 PC: 그래픽카드를 찾지 못함 · RAM ${L.computer.ram}GB`;
+  const note = [{ text: e.about }];
+  if (e.why_not) note.push({ cls: 'warn', text: e.why_not });
+  else note.push({ text: e.exe ? `엔진: ${e.exe}` : '엔진이 아직 없어요' });
+  if (p.vram) note.push({ text: `고른 모델은 그래픽 메모리 ${p.vram}GB용` });
+  if (r) note.push({ text: `실행 중: ${L.engines[r.engine].title} · ${r.pack} · ${L.url}` }); else if (L.state !== 'off') note.push({ text: `이미 켜진 서버를 써요: ${L.url}` });
+  if (L.log && L.state === 'loading') note.push({ text: L.log.trim().split('\n').pop() });
+  lines($('llmNote'), ...note);
+  $('llmInstall').disabled = j.running || !!e.why_not || (!!e.exe && (p.have || self));
+  $('llmInstall').textContent = e.exe && (p.have || self) ? '설치됨' : e.exe ? '모델 받기' : '설치';
+  $('llmStart').disabled = j.running || !!r || L.state !== 'off' || !e.exe || !!e.why_not || !(p.have || self);
+  $('llmStop').disabled = !r;
+  $('llmJob').hidden = !j.running && !j.error; $('llmCancel').hidden = $('llmBar').hidden = !j.running;
+  $('llmBar').value = j.total ? j.done / j.total : 0;
+  $('llmStep').textContent = j.error ? '설치 실패: ' + j.error : j.step + (j.total ? ` · ${gb(j.done)} / ${gb(j.total)}` : '');
+  lines($('llmFolders'), { text: '설치 폴더: ' + L.folder }, ...L.folders.map(f => ({ text: '함께 찾는 폴더: ' + f })));
+}
+async function llmLoad() {
+  clearTimeout(llmTimer);
+  try {
+    const had = L; L = await api('/api/llm');
+    if (!had || (had.job.running && !L.job.running)) {
+      const now = had ? $('llmEngine').value : L.engine;
+      $('llmEngine').replaceChildren(...Object.entries(L.engines).map(([k, e]) => new Option(e.title + (e.why_not ? ' · 이 PC에서 안 됨' : e.exe ? ' · 설치됨' : ''), k, false, k === now)));
+      llmPacks();
+    }
+    llmShow();
+  } catch (e) { $('llmNote').textContent = '상태를 읽지 못했어요: ' + e.message; }
+  llmTimer = setTimeout(llmLoad, L && (L.job.running || L.state === 'loading') ? 1500 : 15000);
+}
+$('llmEngine').onchange = () => { $('llmPlan').hidden = true; llmPacks(); llmShow(); };
+$('llmPack').onchange = () => { $('llmPlan').hidden = true; llmShow(); };
+async function llmDo(path, body, done) {
+  try { await post('/api/llm/' + path, body); if (done) await done(); } catch (e) { status('로컬 AI: ' + e.message, true); }
+  await llmLoad();
+}
+$('llmInstall').onclick = async () => {
+  const box = $('llmPlan'), want = picked(); box.hidden = false; box.textContent = '받을 파일을 확인하는 중';
+  try {
+    const p = await post('/api/llm/plan', want);
+    lines(box, { tag: 'b', text: `받을 크기 ${gb(p.download)} · 남은 공간 ${gb(p.free)}` }, { text: '설치 폴더: ' + p.folder },
+      ...p.files.map(f => ({ text: `${f.name} · ${gb(f.size)} · ${new URL(f.url).host}${f.license ? ' · ' + f.license : ''}` })), ...p.warnings.map(w => ({ cls: 'warn', text: w })));
+    const row = document.createElement('div'), yes = document.createElement('button'), no = document.createElement('button');
+    row.className = 'row'; row.style.marginTop = '6px'; yes.className = 'wide primary'; no.className = 'wide'; yes.textContent = '받아서 설치'; no.textContent = '취소'; yes.disabled = !p.fits;
+    no.onclick = () => { box.hidden = true; };
+    yes.onclick = () => { box.hidden = true; llmDo('install', want, () => new Promise(r => setTimeout(r, 300))); };
+    row.append(yes, no); box.append(row);
+  } catch (e) { box.textContent = '확인 실패: ' + e.message; }
+};
+$('llmStart').onclick = () => llmDo('start', picked());
+$('llmStop').onclick = () => llmDo('stop');
+$('llmCancel').onclick = () => llmDo('cancel');
+for (const [id, path] of [['llmUse', 'use'], ['llmPut', 'folder']])
+  $(id).onclick = () => llmDo(path, { folder: $('llmPath').value }, () => { L = null; $('llmPath').value = ''; });
+llmLoad();
+
+// 이전 작업 복원
+api('/api/status').then(async s => {
+  if (!s.editor) for (const e of [$('toEditor'), $('fromEditor'), $('editorHint')]) e.style.display = 'none';
+  if (!s.cuda) status('NVIDIA 그래픽카드를 찾지 못했어요. CPU로 동작해서 많이 느려요.');
+  for (const v of Object.keys(VIEWS)) if (s[v]) api('/api/view/' + v).then(showView).catch(() => {});
+  api('/api/body').then(r => {
+    showCond(r.cond);
+    for (const [k, v] of Object.entries(r.info.params)) if ($('b_' + k)) { $('b_' + k).value = v; $('b_' + k).dispatchEvent(new Event('input')); }
+  }).catch(() => {});
+  if (s.blocks) { blockStats(s.blocks); haveBlocks = true; await loadModel('blocks'); }
+  if (s.model) { modelStats(s.model); await loadModel('model'); }
+  if (!s.model && !s.blocks) await loadModel('body');
+  const h = new URLSearchParams(location.hash.slice(1));   // 예: #clay&angle=90&body
+  if (h.has('body')) { if (!models.body) await loadModel('body'); showing = 'body'; }
+  if (h.has('clay')) shade = 'clay';
+  if (h.has('angle')) for (const m of Object.values(models)) if (m) m.rotation.y = THREE.MathUtils.degToRad(+h.get('angle'));
+  applyShade(); refreshButtons();
+}).catch(() => refreshButtons());
+refreshButtons();
+</script>
+</body>
+</html>

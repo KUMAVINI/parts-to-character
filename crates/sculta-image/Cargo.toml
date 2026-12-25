@@ -1,0 +1,18 @@
+[package]
+name = "sculta-image"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Image-to-3D geometry stage for Sculta: height maps + silhouettes -> watertight textured mesh"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sculta-core = { path = "../sculta-core" }
+rayon = "1.10"
+serde_json = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+# torch and torchvision come first and separately: see install.py
+diffusers>=0.35
+transformers>=4.56
+accelerate
+safetensors
+huggingface_hub
+rembg[cpu]
+fastapi
+uvicorn[standard]
+python-multipart
+trimesh
+scipy
+pillow
+numpy
+websockets

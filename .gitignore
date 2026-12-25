@@ -1,0 +1,9 @@
+target/
+__pycache__/
+.venv/
+/character-studio/models/
+/character-studio/output/
+/character-studio/bin/
+/character-studio/engines/
+/character-studio/settings.json
+/character-studio/settings.tmp
