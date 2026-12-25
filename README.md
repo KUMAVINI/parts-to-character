@@ -135,11 +135,14 @@ tested against a local test server; a complete first installation of each engine
 
 ## Commercial or local: the same task
 
-Same drawing, same tools, same starting point (the example `silver`); each AI worked until it was satisfied. One run each.
+Same drawing, same tools, same starting point: the silver-haired girl from the examples, which each AI had to turn into
+the boy in the drawing. Each worked until it was satisfied. One run each.
 
-![Drawing, starting point, Qwen4, Claude](character-studio/docs/ai_compare.jpg)
+![Top: Qwen4. Bottom: Claude. The drawing is on the left.](character-studio/docs/ai_compare.jpg)
 
-| | Start | Qwen4 (local) | Claude Opus 5.6 (commercial) |
+*Left: the drawing. Top row: the result of Qwen4. Bottom row: the result of Claude.*
+
+| | Untouched example | Qwen4 (local) | Claude Opus 5.6 (commercial) |
 |---|---|---|---|
 | Time | | 173 s (+ 28 s to start) | 176 s |
 | Edits | | 16 | 3, each with many changes |
