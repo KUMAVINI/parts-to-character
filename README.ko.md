@@ -15,10 +15,29 @@ Rust로 만든 CAD 엔진 [Sculta](https://github.com/wrong-nebula/sculta)에서
 > - **부품 조립 캐릭터에는 성능 좋은 상용 모델(예: Claude)을 추천합니다.** [MCP 도구](#다른-ai에서-쓰기-mcp)로 연결합니다.
 >   로컬 Qwen4로도 되지만 결과가 눈에 띄게 떨어졌습니다: [비교](#상용-모델과-로컬-모델-비교)
 
-![왼쪽은 원본 그림, 나머지는 네 방향에서 본 모델](character-studio/docs/characters.jpg)
+## Claude로 만든 결과
 
-*왼쪽이 원본 그림, 나머지가 부품으로 조립한 모델입니다. 이 세 캐릭터의 수치는 Qwen4나 자동 측정이 아니라, 클라우드 AI가
-그림을 보며 직접 정했습니다.*
+Claude가 그림을 보고 부품을 고르고 수치를 쟀으며, 모델은 이 저장소의 코드가 만들었습니다. 주황색 칸이 원본 그림이고, 나머지는 모두
+3D 모델입니다.
+
+**은발**
+
+![은발 여자 캐릭터: 원본 그림과 3D 모델](character-studio/docs/claude_silver.jpg)
+
+**고양이 수인**
+
+![고양이 수인: 원본 그림과 3D 모델](character-studio/docs/claude_cat.jpg)
+
+**흑발**
+
+![흑발 여자 캐릭터: 원본 그림과 3D 모델](character-studio/docs/claude_black_hair.jpg)
+
+**소년**
+
+![소년: 원본 그림과 3D 모델](character-studio/docs/claude_boy.jpg)
+
+*앞의 셋은 제작 코드를 함께 개선하면서 여러 번 고친 결과입니다. 소년은 완성된 도구로 세 번 수정해 만들었습니다. 같은 소년을 로컬
+Qwen4로 만든 결과는 [비교](#상용-모델과-로컬-모델-비교)에 있습니다.*
 
 ## 만드는 방법 두 가지
 
@@ -70,18 +89,18 @@ python character.py cat --detail 1       # 옷을 더 촘촘하게 (삼각형이
 Claude Code:
 
 ```
-claude mcp add sculta-characters -- C:/경로/parts-to-character/character-studio/.venv/Scripts/python.exe C:/경로/parts-to-character/character-studio/mcp_server.py
+claude mcp add parts-to-character -- C:/경로/parts-to-character/character-studio/.venv/Scripts/python.exe C:/경로/parts-to-character/character-studio/mcp_server.py
 ```
 
 다른 프로그램(Cursor, Claude Desktop 등). Linux와 macOS에서는 Python 경로가 `.venv/bin/python`입니다.
 
 ```json
-{"mcpServers": {"sculta-characters": {
+{"mcpServers": {"parts-to-character": {
   "command": "C:/경로/parts-to-character/character-studio/.venv/Scripts/python.exe",
   "args": ["C:/경로/parts-to-character/character-studio/mcp_server.py"]}}}
 ```
 
-그다음 이렇게 부탁하면 됩니다: *"sculta-characters 도구로 front.png, side.png, back.png를 보고 hero라는 캐릭터를 만들어 줘."*
+그다음 이렇게 부탁하면 됩니다: *"parts-to-character 도구로 front.png, side.png, back.png를 보고 hero라는 캐릭터를 만들어 줘."*
 
 | 도구 | 하는 일 |
 |---|---|

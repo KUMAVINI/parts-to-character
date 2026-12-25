@@ -17,10 +17,29 @@ entirely new code; its Rust part uses Sculta's basic mesh types.
 >   [MCP tools](#use-it-from-another-ai-mcp). The local Qwen4 works, but its result was clearly worse:
 >   [comparison](#commercial-or-local-the-same-task).
 
-![Left: the drawing. Then the model from four sides.](character-studio/docs/characters.jpg)
+## Made with Claude
 
-*Left: the drawing. Right: the model, built from separate parts. The measurements for these three were chosen by hand
-(by a cloud AI looking at the drawings), not by Qwen4 and not automatically.*
+Claude looked at each drawing, chose the parts and measured them; the code in this repository built the models. Orange: the
+original drawing. Everything else is the 3D model.
+
+**Silver hair**
+
+![Silver-haired girl: drawing and 3D model](character-studio/docs/claude_silver.jpg)
+
+**Cat person**
+
+![Cat person: drawing and 3D model](character-studio/docs/claude_cat.jpg)
+
+**Black hair**
+
+![Black-haired girl: drawing and 3D model](character-studio/docs/claude_black_hair.jpg)
+
+**Boy**
+
+![Boy: drawing and 3D model](character-studio/docs/claude_boy.jpg)
+
+*The first three took many rounds, while the building code itself was still being improved. The boy was made with the finished
+tools in three edits. For the same boy made by the local Qwen4, see [the comparison](#commercial-or-local-the-same-task).*
 
 ## Two ways to build
 
@@ -73,18 +92,18 @@ and model side by side, changes numbers, and looks again. You do not run a serve
 Claude Code:
 
 ```
-claude mcp add sculta-characters -- C:/path/parts-to-character/character-studio/.venv/Scripts/python.exe C:/path/parts-to-character/character-studio/mcp_server.py
+claude mcp add parts-to-character -- C:/path/parts-to-character/character-studio/.venv/Scripts/python.exe C:/path/parts-to-character/character-studio/mcp_server.py
 ```
 
 Other programs (Cursor, Claude Desktop ...); on Linux and macOS the Python is `.venv/bin/python`:
 
 ```json
-{"mcpServers": {"sculta-characters": {
+{"mcpServers": {"parts-to-character": {
   "command": "C:/path/parts-to-character/character-studio/.venv/Scripts/python.exe",
   "args": ["C:/path/parts-to-character/character-studio/mcp_server.py"]}}}
 ```
 
-Then ask, for example: *"Make a character called hero from front.png, side.png and back.png with the sculta-characters tools."*
+Then ask, for example: *"Make a character called hero from front.png, side.png and back.png with the parts-to-character tools."*
 
 | Tool | What it does |
 |---|---|

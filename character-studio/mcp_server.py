@@ -4,8 +4,8 @@
 file by itself and ends it again; there is no server to keep running. The tools work on this computer only, but the AI that
 calls them sees the drawings and renders: with a cloud AI they go to its provider.
 
-    claude mcp add sculta-characters -- <folder>/.venv/Scripts/python.exe <folder>/mcp_server.py      (Windows)
-    {"mcpServers": {"sculta-characters": {"command": "<folder>/.venv/bin/python", "args": ["<folder>/mcp_server.py"]}}}
+    claude mcp add parts-to-character -- <folder>/.venv/Scripts/python.exe <folder>/mcp_server.py      (Windows)
+    {"mcpServers": {"parts-to-character": {"command": "<folder>/.venv/bin/python", "args": ["<folder>/mcp_server.py"]}}}
 
 Protocol: JSON-RPC 2.0, one message per line on stdin and stdout; everything a library prints goes to stderr."""
 from __future__ import annotations
@@ -348,7 +348,7 @@ def call(name: str, args: dict) -> dict:
 def answer(q: dict):
     m, p = q.get("method"), q.get("params") or {}
     if m == "initialize":
-        v = p.get("protocolVersion"); return {"protocolVersion": v if v in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": {"name": "sculta-characters", "version": "0.1.0"},
+        v = p.get("protocolVersion"); return {"protocolVersion": v if v in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": {"name": "parts-to-character", "version": "0.1.0"},
                                               "instructions": "3D anime characters and animal people from drawings. Start with list: it explains the format."}
     if m == "ping": return {}
     if m == "tools/list": return {"tools": schema()}
