@@ -92,7 +92,7 @@ and model side by side, changes numbers, and looks again. You do not run a serve
 Claude Code:
 
 ```
-claude mcp add parts-to-character -- C:/path/parts-to-character/character-studio/.venv/Scripts/python.exe C:/path/parts-to-character/character-studio/mcp_server.py
+claude mcp add --scope user parts-to-character -- C:/path/parts-to-character/character-studio/.venv/Scripts/python.exe C:/path/parts-to-character/character-studio/mcp_server.py
 ```
 
 Other programs (Cursor, Claude Desktop ...); on Linux and macOS the Python is `.venv/bin/python`:
@@ -122,7 +122,10 @@ python engines.py start
 python qwen_character.py boy2 --example silver --front characters/boy/front.png --side characters/boy/side.png --back characters/boy/back.png
 ```
 
-*The server was tested by a script that speaks the protocol, not yet from inside Claude Code, Cursor or another program.*
+To remove it: `claude mcp remove parts-to-character -s user`.
+
+*Tested in Claude Code 2.1.357 on Windows: it connects, and `list` and `look` work, pictures included. The other tools were
+tested by a script that speaks the protocol. Cursor, Claude Desktop and other programs are untested.*
 
 ## Local AI: Qwen4 (optional)
 

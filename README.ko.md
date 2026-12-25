@@ -89,7 +89,7 @@ python character.py cat --detail 1       # 옷을 더 촘촘하게 (삼각형이
 Claude Code:
 
 ```
-claude mcp add parts-to-character -- C:/경로/parts-to-character/character-studio/.venv/Scripts/python.exe C:/경로/parts-to-character/character-studio/mcp_server.py
+claude mcp add --scope user parts-to-character -- C:/경로/parts-to-character/character-studio/.venv/Scripts/python.exe C:/경로/parts-to-character/character-studio/mcp_server.py
 ```
 
 다른 프로그램(Cursor, Claude Desktop 등). Linux와 macOS에서는 Python 경로가 `.venv/bin/python`입니다.
@@ -119,7 +119,10 @@ python engines.py start
 python qwen_character.py boy2 --example silver --front characters/boy/front.png --side characters/boy/side.png --back characters/boy/back.png
 ```
 
-*프로토콜대로 대화하는 시험 스크립트로 확인했고, Claude Code나 Cursor 같은 프로그램 안에서는 아직 시험하지 않았습니다.*
+지울 때는 `claude mcp remove parts-to-character -s user`를 실행합니다.
+
+*Windows의 Claude Code 2.1.357에서 연결과 `list`, `look`(사진 포함)이 되는 것을 확인했습니다. 나머지 도구는 프로토콜대로 대화하는
+시험 스크립트로 확인했습니다. Cursor, Claude Desktop 등 다른 프로그램에서는 시험하지 않았습니다.*
 
 ## 로컬 AI: Qwen4 (선택)
 

@@ -4,7 +4,7 @@
 file by itself and ends it again; there is no server to keep running. The tools work on this computer only, but the AI that
 calls them sees the drawings and renders: with a cloud AI they go to its provider.
 
-    claude mcp add parts-to-character -- <folder>/.venv/Scripts/python.exe <folder>/mcp_server.py      (Windows)
+    claude mcp add --scope user parts-to-character -- <folder>/.venv/Scripts/python.exe <folder>/mcp_server.py      (Windows)
     {"mcpServers": {"parts-to-character": {"command": "<folder>/.venv/bin/python", "args": ["<folder>/mcp_server.py"]}}}
 
 Protocol: JSON-RPC 2.0, one message per line on stdin and stdout; everything a library prints goes to stderr."""
