@@ -134,7 +134,7 @@ python engines.py use 폴더경로            # 이미 있는 엔진과 모델 �
 같은 그림, 같은 도구, 같은 출발점에서 시작했습니다. 예제에 있는 은발 여자 캐릭터를 그림 속 소년으로 바꾸는 일이고, 각 AI가 만족할
 때까지 고쳤습니다. 각각 한 번씩 했습니다.
 
-![위는 Qwen4, 아래는 Claude, 왼쪽은 원본 그림](character-studio/docs/ai_compare.jpg)
+![위는 Qwen4, 아래는 Claude, 왼쪽은 원본 그림](character-studio/docs/qwen4_vs_claude.jpg)
 
 *왼쪽: 원본 그림. 윗줄: Qwen4의 결과. 아랫줄: Claude의 결과.*
 

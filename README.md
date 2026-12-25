@@ -138,7 +138,7 @@ tested against a local test server; a complete first installation of each engine
 Same drawing, same tools, same starting point: the silver-haired girl from the examples, which each AI had to turn into
 the boy in the drawing. Each worked until it was satisfied. One run each.
 
-![Top: Qwen4. Bottom: Claude. The drawing is on the left.](character-studio/docs/ai_compare.jpg)
+![Top: Qwen4. Bottom: Claude. The drawing is on the left.](character-studio/docs/qwen4_vs_claude.jpg)
 
 *Left: the drawing. Top row: the result of Qwen4. Bottom row: the result of Claude.*
 
